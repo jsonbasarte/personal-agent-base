@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Codebase Understanding"
+  short_description: "Standards for reading and explaining unfamiliar code"
+  default_prompt: "Use $base-codebase-understanding to explain this code path and load only the relevant context."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Debugger"
+  short_description: "Debugging standards for tracing failures and root causes"
+  default_prompt: "Use $base-debugger to reproduce this issue, identify the likely root cause, and propose the smallest safe fix."

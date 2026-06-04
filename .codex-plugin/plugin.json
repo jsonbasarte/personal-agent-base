@@ -1,0 +1,46 @@
+{
+  "name": "personal-agent-base",
+  "version": "0.1.0",
+  "description": "A reusable personal agent base for understanding unfamiliar code, reviewing risk, debugging failures, and building across different stacks.",
+  "author": {
+    "name": "jsonbasarte",
+    "url": "https://github.com/jsonbasarte"
+  },
+  "homepage": "https://github.com/jsonbasarte/personal-agent-base",
+  "repository": "https://github.com/jsonbasarte/personal-agent-base.git",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "code-review",
+    "debugging",
+    "architecture",
+    "refactoring",
+    "dotnet",
+    "react",
+    "nestjs",
+    "typescript"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Personal Agent Base",
+    "shortDescription": "Universal engineering agents with optional stack packs",
+    "longDescription": "Use this base to understand unfamiliar systems, review code for bugs and edge cases, debug failures to root cause, and build scoped changes with only the stack guidance that matters.",
+    "developerName": "jsonbasarte",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/jsonbasarte/personal-agent-base",
+    "privacyPolicyURL": "https://github.com/jsonbasarte/personal-agent-base",
+    "termsOfServiceURL": "https://github.com/jsonbasarte/personal-agent-base",
+    "defaultPrompt": [
+      "Use the Personal Agent Base to understand this code path and load only the relevant context.",
+      "Review this change for bugs, edge cases, and production risk.",
+      "Debug this failure and suggest the smallest safe fix."
+    ],
+    "brandColor": "#1F6FEB",
+    "screenshots": []
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "personal-agent-base",
+  "displayName": "Personal Agent Base",
+  "description": "Reusable personal agents for understanding unfamiliar code, reviewing risk, debugging failures, and building features across different project stacks.",
+  "version": "0.1.0",
+  "repository": "https://github.com/jsonbasarte/personal-agent-base.git",
+  "roles": [
+    {
+      "id": "codebase-understanding",
+      "displayName": "Codebase Understanding",
+      "file": "agents/codebase-understanding.md",
+      "owns": [
+        "unfamiliar codebases",
+        "architecture reading",
+        "feature flow",
+        "legacy code explanation"
+      ]
+    },
+    {
+      "id": "code-reviewer",
+      "displayName": "Code Reviewer",
+      "file": "agents/code-reviewer.md",
+      "owns": [
+        "bug finding",
+        "logic review",
+        "edge cases",
+        "risk review"
+      ]
+    },
+    {
+      "id": "debugger",
+      "displayName": "Debugger",
+      "file": "agents/debugger.md",
+      "owns": [
+        "bug reproduction",
+        "root cause analysis",
+        "diagnostics",
+        "failure isolation"
+      ]
+    },
+    {
+      "id": "builder",
+      "displayName": "Builder",
+      "file": "agents/builder.md",
+      "owns": [
+        "implementation",
+        "refactoring",
+        "testing",
+        "setup tasks"
+      ]
+    }
+  ],
+  "orchestrator": "agents/team-orchestrator.md",
+  "skills": [
+    "skills/base-agent-team/SKILL.md",
+    "skills/base-codebase-understanding/SKILL.md",
+    "skills/base-code-reviewer/SKILL.md",
+    "skills/base-debugger/SKILL.md",
+    "skills/base-builder/SKILL.md",
+    "skills/stack-dotnet/SKILL.md",
+    "skills/stack-react/SKILL.md",
+    "skills/stack-nestjs/SKILL.md"
+  ],
+  "checklists": [
+    "checklists/codebase-understanding.md",
+    "checklists/code-review.md",
+    "checklists/debugger.md",
+    "checklists/builder.md"
+  ]
+}

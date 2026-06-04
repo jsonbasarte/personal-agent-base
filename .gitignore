@@ -1,0 +1,17 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+
+# Codex plugin
+.codex-plugin/*
+!.codex-plugin/plugin.json
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+*.swo

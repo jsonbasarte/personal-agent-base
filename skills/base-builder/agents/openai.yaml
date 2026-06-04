@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Builder"
+  short_description: "Implementation standards for scoped, maintainable changes"
+  default_prompt: "Use $base-builder to implement this change with minimal risk and focused verification."

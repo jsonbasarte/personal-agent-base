@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Code Reviewer"
+  short_description: "Review standards for bugs, logic errors, and risky changes"
+  default_prompt: "Use $base-code-reviewer to review this change for correctness, edge cases, and risk."

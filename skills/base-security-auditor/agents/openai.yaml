@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Security Auditor"
+  short_description: "Audit for exposed secrets, data leaks, and vulnerabilities"
+  default_prompt: "Use $base-security-auditor to audit this code for exposed secrets, sensitive data exposure, vulnerabilities, and design flaws."

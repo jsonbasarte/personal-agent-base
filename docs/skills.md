@@ -9,11 +9,13 @@ Use them together only when needed.
 
 ## Base Skills
 
+- `$base-lead`: receive any request, delegate it, and return one result.
 - `$base-codebase-understanding`: explain unfamiliar code and feature flow.
-- `$base-code-reviewer`: review code for bugs, edge cases, and risk.
 - `$base-debugger`: diagnose failures and isolate root cause.
-- `$base-builder`: implement scoped changes, refactors, tests, and setup work.
-- `$base-agent-team`: coordinate across multiple roles.
+- `$base-frontend-builder`: implement UI, client state, and accessibility changes.
+- `$base-backend-builder`: implement APIs, services, data, scripts, and setup work.
+- `$base-code-reviewer`: review code for bugs, edge cases, and risk.
+- `$base-security-auditor`: find exposed secrets, data leaks, vulnerabilities, and design flaws.
 
 ## Stack Skills
 
@@ -23,9 +25,9 @@ Use them together only when needed.
 
 ## How To Combine Them
 
-Most tasks should use:
+Start with `$base-lead` and let it choose, or call a specialist directly when you already know which one you need. Most tasks should use:
 
-- one base skill
+- one specialist skill
 - zero or one stack skill
 
 Examples:
@@ -35,22 +37,27 @@ Use $base-codebase-understanding and $stack-dotnet only.
 ```
 
 ```text
-Use $base-builder and $stack-react only.
+Use $base-frontend-builder and $stack-react only.
 ```
 
 ```text
 Use $base-debugger and $stack-nestjs only.
 ```
 
+```text
+Use $base-security-auditor and $stack-dotnet only.
+```
+
 Use multiple stack skills only when the project or task genuinely crosses those boundaries.
 
-## When To Use The Team Skill
+## When The Lead Uses Several Specialists
 
-Use `$base-agent-team` only when the task clearly needs multiple roles, such as:
+`$base-lead` accepts every request but assigns more than one specialist only when the task needs it, such as:
 
 - understand first, then implement
 - debug first, then fix
 - implement first, then perform a final review
+- change auth or data handling, then run a security audit
 - coordinate across backend and frontend with different risk profiles
 
 ## Context Rule

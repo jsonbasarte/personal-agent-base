@@ -2,30 +2,39 @@
 
 This project uses the Personal Agent Base.
 
-## Roles
+## Start Here
 
-- `Codebase Understanding`: explain unfamiliar code and system flow.
-- `Code Reviewer`: find bugs, logic errors, and edge-case risk.
-- `Debugger`: trace failures and isolate root causes.
-- `Builder`: implement features, fixes, refactors, tests, and setup tasks.
+Handle every user request as the `Lead`. Read `.codex/agents/lead.md` first, then delegate the work to the specialists below.
 
-## How To Use
+- If the runtime supports subagents, delegate by starting them. This file is standing permission to do so.
+- If it does not, take on each specialist role in turn.
+- If you were started as a specialist, follow your assigned role and brief instead of acting as the Lead.
+- If the user names a specific role or skill, use it directly.
 
-- Use `.codex/agents/codebase-understanding.md` when you need to understand the code before changing it.
-- Use `.codex/agents/code-reviewer.md` for review, risk analysis, and final findings.
-- Use `.codex/agents/debugger.md` for failures, bugs, and diagnosis work.
-- Use `.codex/agents/builder.md` for implementation work.
-- Use `.codex/agents/team-orchestrator.md` when a task needs multiple roles.
+## Specialists
+
+| Role | Prompt | Use for |
+| --- | --- | --- |
+| `Codebase Understanding` | `.codex/agents/codebase-understanding.md` | explaining unfamiliar code and system flow |
+| `Debugger` | `.codex/agents/debugger.md` | tracing failures and isolating root causes |
+| `Frontend Builder` | `.codex/agents/frontend-builder.md` | UI, client state, and accessibility changes |
+| `Backend Builder` | `.codex/agents/backend-builder.md` | APIs, services, data, scripts, and setup changes |
+| `Code Reviewer` | `.codex/agents/code-reviewer.md` | bugs, logic errors, and edge-case risk |
+| `Security Auditor` | `.codex/agents/security-auditor.md` | exposed secrets, data leaks, vulnerabilities, and flaws |
+
+Each role has a matching checklist in `.codex/checklists/`.
 
 ## Skills
 
-Base skills:
+Base skills are in `.codex/skills/`:
 
+- `$base-lead`
 - `$base-codebase-understanding`
-- `$base-code-reviewer`
 - `$base-debugger`
-- `$base-builder`
-- `$base-agent-team`
+- `$base-frontend-builder`
+- `$base-backend-builder`
+- `$base-code-reviewer`
+- `$base-security-auditor`
 
 Optional stack skills depend on what was installed into `.codex/skills/`, for example:
 

@@ -1,6 +1,6 @@
 # Efficient Prompting
 
-Use the smallest combination that matches the task.
+Use the smallest combination that matches the task. Skills are written as `$name` for Codex. In Claude Code type `/name`, and in Gemini CLI ask for the skill by name.
 
 Default rule:
 
@@ -48,6 +48,17 @@ Task: ...
 Verification: run focused checks only.
 ```
 
+## Testing
+
+```text
+Use $base-tester only.
+
+Verify this change against the expected output. Run only the tests related to the changed files, then cover edge cases and regressions. Do not change production code.
+
+Expected: ...
+Scope: ...
+```
+
 ## Review
 
 ```text
@@ -83,7 +94,7 @@ Symptom: ...
 ```text
 Use $base-lead with $stack-react and $stack-nestjs.
 
-Understand the area first, settle the API contract, implement both sides, then review the result. Keep context focused and avoid loading unrelated framework guidance.
+Understand the area first, settle the API contract, implement both sides, test the change, then review the result. Keep context focused and avoid loading unrelated framework guidance.
 
 Task: ...
 ```

@@ -1,6 +1,7 @@
 param(
     [string]$TargetPath = (Get-Location).Path,
-    [string]$Stacks = ""
+    [string]$Stacks = "",
+    [string]$Tools = "all"
 )
 
 $ErrorActionPreference = "Stop"
@@ -10,6 +11,17 @@ $RepoDir = Split-Path -Parent $ScriptDir
 
 if (-not (Test-Path -Path $TargetPath -PathType Container)) {
     throw "Target path does not exist: $TargetPath"
+}
+
+if ([string]::IsNullOrWhiteSpace($Tools) -or $Tools -eq "all") {
+    $Tools = "codex,claude,gemini"
+}
+
+$selectedTools = @($Tools.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($tool in $selectedTools) {
+    if ($tool -notin @("codex", "claude", "gemini")) {
+        throw "Unknown tool: $tool. Use codex, claude, gemini, or all."
+    }
 }
 
 function Normalize-Stacks {
@@ -84,75 +96,136 @@ else {
     $selectedStacks = Normalize-Stacks -Raw $Stacks
 }
 
-$AgentDir = Join-Path $TargetPath ".codex\agents"
-$ChecklistDir = Join-Path $TargetPath ".codex\checklists"
-$SkillDir = Join-Path $TargetPath ".codex\skills"
+$selectedStacks = @($selectedStacks | Where-Object { $_ })
 
-New-Item -ItemType Directory -Force -Path $AgentDir | Out-Null
-New-Item -ItemType Directory -Force -Path $ChecklistDir | Out-Null
-New-Item -ItemType Directory -Force -Path $SkillDir | Out-Null
-
-Copy-Item -Path (Join-Path $RepoDir "agents\*.md") -Destination $AgentDir -Force
-Copy-Item -Path (Join-Path $RepoDir "checklists\*.md") -Destination $ChecklistDir -Force
-
-$baseSkillDirs = @(
+$baseSkills = @(
     "base-lead",
     "base-codebase-understanding",
     "base-debugger",
     "base-frontend-builder",
     "base-backend-builder",
+    "base-tester",
     "base-code-reviewer",
     "base-security-auditor"
 )
+$knownStacks = @("dotnet", "react", "nestjs")
 
-foreach ($skill in $baseSkillDirs) {
-    Copy-Item -Path (Join-Path $RepoDir "skills\$skill") -Destination $SkillDir -Recurse -Force
-}
+function Install-Skills {
+    param([string]$SkillDir)
 
-foreach ($stack in $selectedStacks) {
-    switch ($stack) {
-        "dotnet" { Copy-Item -Path (Join-Path $RepoDir "skills\stack-dotnet") -Destination $SkillDir -Recurse -Force }
-        "react" { Copy-Item -Path (Join-Path $RepoDir "skills\stack-react") -Destination $SkillDir -Recurse -Force }
-        "nestjs" { Copy-Item -Path (Join-Path $RepoDir "skills\stack-nestjs") -Destination $SkillDir -Recurse -Force }
-        default { Write-Warning "Ignoring unknown stack pack: $stack" }
+    $destination = Join-Path $TargetPath $SkillDir
+    New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+    foreach ($skill in $baseSkills) {
+        Copy-Item -Path (Join-Path $RepoDir "skills/$skill") -Destination $destination -Recurse -Force
+    }
+
+    foreach ($stack in $selectedStacks) {
+        if ($stack -in $knownStacks) {
+            Copy-Item -Path (Join-Path $RepoDir "skills/stack-$stack") -Destination $destination -Recurse -Force
+        }
+        else {
+            Write-Warning "Ignoring unknown stack pack: $stack"
+        }
+    }
+
+    # Stack packs from earlier runs are reported, not deleted, because they may have local edits.
+    foreach ($stack in $knownStacks) {
+        if (($selectedStacks -notcontains $stack) -and (Test-Path -Path (Join-Path $destination "stack-$stack"))) {
+            Write-Host "Stack pack from an earlier install was not selected and is still present: $SkillDir/stack-$stack"
+        }
     }
 }
 
-$TargetAgents = Join-Path $TargetPath "AGENTS.md"
-$TemplateAgents = Join-Path $RepoDir "templates\AGENTS.md"
+# Installs subagent files without overwriting a project's own agent of the same name.
+function Install-Agents {
+    param([string]$Tool, [string]$AgentDir)
 
-if (Test-Path -Path $TargetAgents) {
-    Copy-Item -Path $TemplateAgents -Destination (Join-Path $TargetPath "AGENTS.personal-agent-base.md") -Force
+    $destination = Join-Path $TargetPath $AgentDir
+    New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+    foreach ($source in Get-ChildItem -Path (Join-Path $RepoDir "adapters/$Tool/agents") -Filter "*.md") {
+        $target = Join-Path $destination $source.Name
+        if ((Test-Path -Path $target) -and -not (Select-String -Path $target -SimpleMatch ".agents/prompts/$($source.Name)" -Quiet)) {
+            Write-Host "Kept your existing $AgentDir/$($source.Name). The Personal Agent Base version was not installed."
+        }
+        else {
+            Copy-Item -Path $source.FullName -Destination $target -Force
+        }
+    }
+}
+
+# Installs a small instruction file that imports AGENTS.md.
+function Install-Instructions {
+    param([string]$Tool, [string]$File)
+
+    $source = Join-Path $RepoDir "adapters/$Tool/$File"
+    $target = Join-Path $TargetPath $File
+
+    if (-not (Test-Path -Path $target)) {
+        Copy-Item -Path $source -Destination $target
+        Write-Host "Wrote $File."
+        return
+    }
+
+    $linksToAgents = (Get-Item -Path $target).Target -match "AGENTS\.md$"
+    if (-not $linksToAgents -and -not (Select-String -Path $target -Pattern "@(\./)?AGENTS\.md" -Quiet)) {
+        Write-Host "Existing $File found and left unchanged. Add this line to it: $((Get-Content -Path $source -Raw).Trim())"
+    }
+}
+
+# Prompts and checklists are shared by every tool.
+$promptDir = Join-Path $TargetPath ".agents/prompts"
+$checklistDir = Join-Path $TargetPath ".agents/checklists"
+New-Item -ItemType Directory -Force -Path $promptDir | Out-Null
+New-Item -ItemType Directory -Force -Path $checklistDir | Out-Null
+Copy-Item -Path (Join-Path $RepoDir "agents/*.md") -Destination $promptDir -Force
+Copy-Item -Path (Join-Path $RepoDir "checklists/*.md") -Destination $checklistDir -Force
+
+$targetAgents = Join-Path $TargetPath "AGENTS.md"
+$templateAgents = Join-Path $RepoDir "templates/AGENTS.md"
+
+if (-not (Test-Path -Path $targetAgents)) {
+    Copy-Item -Path $templateAgents -Destination $targetAgents
+    Write-Host "Wrote AGENTS.md."
+}
+elseif ((Get-FileHash -Path $targetAgents).Hash -ne (Get-FileHash -Path $templateAgents).Hash) {
+    Copy-Item -Path $templateAgents -Destination (Join-Path $TargetPath "AGENTS.personal-agent-base.md") -Force
     Write-Host "Existing AGENTS.md found. Wrote AGENTS.personal-agent-base.md instead."
     Write-Host "Merge it into AGENTS.md so requests go to the Lead agent."
 }
-else {
-    Copy-Item -Path $TemplateAgents -Destination $TargetAgents -Force
-    Write-Host "Wrote AGENTS.md."
+
+# Codex, Gemini CLI, and Antigravity all read .agents/skills. Claude Code reads .claude/skills.
+if (($selectedTools -contains "codex") -or ($selectedTools -contains "gemini")) {
+    Install-Skills -SkillDir ".agents/skills"
 }
 
-# Files from earlier versions are reported, not deleted, because they may have local edits.
-$retiredPaths = @(
-    "agents\team-orchestrator.md",
-    "agents\builder.md",
-    "checklists\builder.md",
-    "skills\base-agent-team",
-    "skills\base-builder"
-)
-
-foreach ($retired in $retiredPaths) {
-    if (Test-Path -Path (Join-Path $TargetPath ".codex\$retired")) {
-        Write-Host "Retired file from an earlier version, safe to remove if unmodified: .codex\$retired"
-    }
+if ($selectedTools -contains "claude") {
+    Install-Skills -SkillDir ".claude/skills"
+    Install-Agents -Tool "claude" -AgentDir ".claude/agents"
+    Install-Instructions -Tool "claude" -File "CLAUDE.md"
 }
 
-# Stack packs from earlier runs are reported, not deleted, because they may have local edits.
-foreach ($stack in @("dotnet", "react", "nestjs")) {
-    if (($selectedStacks -notcontains $stack) -and (Test-Path -Path (Join-Path $TargetPath ".codex\skills\stack-$stack"))) {
-        Write-Host "Stack pack from an earlier install was not selected and is still present: .codex\skills\stack-$stack"
-    }
+# Antigravity is the current Google client for many accounts, so "gemini" covers both.
+if ($selectedTools -contains "gemini") {
+    Install-Agents -Tool "gemini" -AgentDir ".gemini/agents"
+    Install-Agents -Tool "antigravity" -AgentDir ".agents/agents"
+    Install-Instructions -Tool "gemini" -File "GEMINI.md"
+}
+
+# Earlier versions installed into .codex. Those files are reported, not deleted, because they may have local edits.
+$retiredPaths = @()
+$retiredPaths += @("team-orchestrator", "builder", "lead", "codebase-understanding", "debugger", "frontend-builder", "backend-builder", "code-reviewer", "security-auditor") | ForEach-Object { ".codex/agents/$_.md" }
+$retiredPaths += @("builder", "lead", "codebase-understanding", "debugger", "frontend-builder", "backend-builder", "code-review", "security-audit") | ForEach-Object { ".codex/checklists/$_.md" }
+$retiredPaths += @("base-agent-team", "base-builder", "base-lead", "base-codebase-understanding", "base-debugger", "base-frontend-builder", "base-backend-builder", "base-code-reviewer", "base-security-auditor", "stack-dotnet", "stack-react", "stack-nestjs") | ForEach-Object { ".codex/skills/$_" }
+
+$retiredFound = @($retiredPaths | Where-Object { Test-Path -Path (Join-Path $TargetPath $_) })
+if ($retiredFound.Count -gt 0) {
+    Write-Host "Files from an earlier version are no longer used. Remove them if you have not edited them:"
+    $retiredFound | ForEach-Object { Write-Host "  $_" }
 }
 
 $stackSummary = if ($selectedStacks.Count -gt 0) { $selectedStacks -join "," } else { "none" }
 Write-Host "Installed Personal Agent Base into $TargetPath"
+Write-Host "Installed for tools: $($selectedTools -join ',')"
 Write-Host "Installed stack packs: $stackSummary"

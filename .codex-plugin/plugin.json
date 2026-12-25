@@ -1,7 +1,7 @@
 {
   "name": "personal-agent-base",
   "version": "0.1.0",
-  "description": "A reusable personal agent team: a Lead that delegates to specialists for understanding, debugging, frontend, backend, code review, and security audits across different stacks.",
+  "description": "A reusable personal agent team: a Lead that delegates to specialists for understanding, debugging, frontend, backend, testing, code review, and security audits across different stacks.",
   "author": {
     "name": "jsonbasarte",
     "url": "https://github.com/jsonbasarte"
@@ -16,6 +16,7 @@
     "architecture",
     "refactoring",
     "security",
+    "testing",
     "frontend",
     "backend",
     "dotnet",
@@ -27,7 +28,7 @@
   "interface": {
     "displayName": "Personal Agent Base",
     "shortDescription": "Lead-coordinated engineering agents with optional stack packs",
-    "longDescription": "Send any request to the Lead, which delegates to specialists that understand unfamiliar systems, debug failures to root cause, build frontend and backend changes, review code, and audit security with only the stack guidance that matters.",
+    "longDescription": "Send any request to the Lead, which delegates to specialists that understand unfamiliar systems, debug failures to root cause, build frontend and backend changes, test them, review code, and audit security with only the stack guidance that matters.",
     "developerName": "jsonbasarte",
     "category": "Coding",
     "capabilities": [

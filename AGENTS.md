@@ -11,3 +11,4 @@ When editing this repo:
 - Prefer minimal, production-ready guidance over elaborate process.
 - Update the install scripts when adding, removing, or renaming reusable files or skill packs.
 - Preserve the rule that agents should load only relevant context for the task.
+- Keep `agents/` as the single source for prompts. Files in `adapters/` stay thin: tool-specific metadata plus a pointer to the shared prompt.

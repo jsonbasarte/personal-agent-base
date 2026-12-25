@@ -1,6 +1,6 @@
 ---
 name: base-lead
-description: Receive any user request, route it to the right specialist agents, coordinate their work, and return one combined result. Use as the default entry point for all requests, including work that spans understanding, debugging, frontend, backend, review, and security.
+description: Receive any user request, route it to the right specialist agents, coordinate their work, and return one combined result. Use as the default entry point for all requests, including work that spans understanding, debugging, frontend, backend, testing, review, and security.
 ---
 
 # Base Lead
@@ -15,6 +15,7 @@ Use this skill as the entry point for every request. The Lead delegates speciali
 | diagnose a failure | `$base-debugger` |
 | change UI or client behavior | `$base-frontend-builder` |
 | change APIs, services, data, scripts, or setup | `$base-backend-builder` |
+| test a change, edge cases, or regressions | `$base-tester` |
 | review a change for correctness and risk | `$base-code-reviewer` |
 | find secrets, data exposure, or vulnerabilities | `$base-security-auditor` |
 
@@ -26,19 +27,20 @@ Use this skill as the entry point for every request. The Lead delegates speciali
 4. For work that crosses the API boundary, settle the contract before assigning the backend and frontend parts.
 5. Brief each specialist with goal, scope, context, skills, and a "done when" condition. Add only the relevant stack packs.
 6. Use subagents when the runtime supports them. Otherwise take on each role in turn.
-7. Add `$base-code-reviewer` when a change affects correctness, data, or production behavior.
-8. Add `$base-security-auditor` when a change touches auth, secrets, personal data, untrusted input, dependencies, or public endpoints.
-9. Return confirmed findings to the owning builder and recheck the fix. Only report them when the user asked for a review or audit.
-10. Report the result, specialists used, changed files, verification, and remaining risk.
+7. Add `$base-tester` when a change adds, fixes, or refactors behavior. It runs only the related tests.
+8. Add `$base-code-reviewer` when a change affects correctness, data, or production behavior.
+9. Add `$base-security-auditor` when a change touches auth, secrets, personal data, untrusted input, dependencies, or public endpoints.
+10. Return test failures and confirmed findings to the owning builder and recheck the fix. Only report them when the user asked for testing, a review, or an audit.
+11. Report the result, specialists used, changed files, verification, and remaining risk.
 
 ## Guardrails
 
 - Answer directly only when no specialist is needed, such as clarifying the request or reporting status.
 - Run assignments in parallel only when they are independent and do not edit the same files.
-- Specialists report to the Lead and do not delegate further.
+- Keep the Lead in the main session. Specialists report to it and do not delegate further.
 - Get user approval before destructive, irreversible, or externally visible actions.
 - Stop and report the blocker if the same step fails twice.
 
 ## Reference Files
 
-When installed, the full prompts are in `.codex/agents/` and the checklists are in `.codex/checklists/`. In the source repository they are in `agents/` and `checklists/`. Start with `lead.md` in each.
+When installed, the full prompts are in `.agents/prompts/` and the checklists are in `.agents/checklists/`. In the source repository they are in `agents/` and `checklists/`. Start with `lead.md` in each.

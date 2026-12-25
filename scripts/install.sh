@@ -52,7 +52,8 @@ detect_stacks() {
     detected+=("nestjs")
   fi
 
-  printf '%s\n' "${detected[@]}" | awk 'NF && !seen[$0]++'
+  # The ${arr[@]+...} form keeps an empty array safe under "set -u" on Bash 3.2 (macOS).
+  printf '%s\n' ${detected[@]+"${detected[@]}"} | awk 'NF && !seen[$0]++'
 }
 
 normalize_stacks() {
@@ -98,11 +99,20 @@ mkdir -p "${TARGET_PATH}/.codex/skills"
 
 cp "${REPO_DIR}/agents/"*.md "${TARGET_PATH}/.codex/agents/"
 cp "${REPO_DIR}/checklists/"*.md "${TARGET_PATH}/.codex/checklists/"
-cp -R "${REPO_DIR}/skills/base-agent-team" "${TARGET_PATH}/.codex/skills/"
-cp -R "${REPO_DIR}/skills/base-codebase-understanding" "${TARGET_PATH}/.codex/skills/"
-cp -R "${REPO_DIR}/skills/base-code-reviewer" "${TARGET_PATH}/.codex/skills/"
-cp -R "${REPO_DIR}/skills/base-debugger" "${TARGET_PATH}/.codex/skills/"
-cp -R "${REPO_DIR}/skills/base-builder" "${TARGET_PATH}/.codex/skills/"
+
+BASE_SKILLS=(
+  base-lead
+  base-codebase-understanding
+  base-debugger
+  base-frontend-builder
+  base-backend-builder
+  base-code-reviewer
+  base-security-auditor
+)
+
+for skill in "${BASE_SKILLS[@]}"; do
+  cp -R "${REPO_DIR}/skills/${skill}" "${TARGET_PATH}/.codex/skills/"
+done
 
 while IFS= read -r stack; do
   case "$stack" in
@@ -120,10 +130,26 @@ done <<< "${SELECTED_STACKS}"
 if [[ -f "${TARGET_PATH}/AGENTS.md" ]]; then
   cp "${REPO_DIR}/templates/AGENTS.md" "${TARGET_PATH}/AGENTS.personal-agent-base.md"
   echo "Existing AGENTS.md found. Wrote AGENTS.personal-agent-base.md instead."
+  echo "Merge it into AGENTS.md so requests go to the Lead agent."
 else
   cp "${REPO_DIR}/templates/AGENTS.md" "${TARGET_PATH}/AGENTS.md"
   echo "Wrote AGENTS.md."
 fi
+
+# Files from earlier versions are reported, not deleted, because they may have local edits.
+RETIRED_PATHS=(
+  agents/team-orchestrator.md
+  agents/builder.md
+  checklists/builder.md
+  skills/base-agent-team
+  skills/base-builder
+)
+
+for retired in "${RETIRED_PATHS[@]}"; do
+  if [[ -e "${TARGET_PATH}/.codex/${retired}" ]]; then
+    echo "Retired file from an earlier version, safe to remove if unmodified: .codex/${retired}"
+  fi
+done
 
 STACK_SUMMARY="$(echo "${SELECTED_STACKS}" | tr '\n' ',' | sed 's/,$//')"
 if [[ -z "${STACK_SUMMARY}" ]]; then

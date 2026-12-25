@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Backend Builder"
+  short_description: "Implementation standards for server-side and non-UI code"
+  default_prompt: "Use $base-backend-builder to implement this change with minimal risk and focused verification."

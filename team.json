@@ -1,10 +1,21 @@
 {
   "name": "personal-agent-base",
   "displayName": "Personal Agent Base",
-  "description": "Reusable personal agents for understanding unfamiliar code, reviewing risk, debugging failures, and building features across different project stacks.",
+  "description": "Reusable personal agent team: a Lead that receives every request and delegates to specialists for understanding, debugging, frontend, backend, code review, and security audit work across different project stacks.",
   "version": "0.1.0",
   "repository": "https://github.com/jsonbasarte/personal-agent-base.git",
   "roles": [
+    {
+      "id": "lead",
+      "displayName": "Lead",
+      "file": "agents/lead.md",
+      "owns": [
+        "request intake",
+        "routing",
+        "delegation",
+        "final result"
+      ]
+    },
     {
       "id": "codebase-understanding",
       "displayName": "Codebase Understanding",
@@ -14,17 +25,6 @@
         "architecture reading",
         "feature flow",
         "legacy code explanation"
-      ]
-    },
-    {
-      "id": "code-reviewer",
-      "displayName": "Code Reviewer",
-      "file": "agents/code-reviewer.md",
-      "owns": [
-        "bug finding",
-        "logic review",
-        "edge cases",
-        "risk review"
       ]
     },
     {
@@ -39,32 +39,70 @@
       ]
     },
     {
-      "id": "builder",
-      "displayName": "Builder",
-      "file": "agents/builder.md",
+      "id": "frontend-builder",
+      "displayName": "Frontend Builder",
+      "file": "agents/frontend-builder.md",
       "owns": [
-        "implementation",
-        "refactoring",
-        "testing",
+        "user interface",
+        "client state",
+        "accessibility",
+        "frontend testing"
+      ]
+    },
+    {
+      "id": "backend-builder",
+      "displayName": "Backend Builder",
+      "file": "agents/backend-builder.md",
+      "owns": [
+        "APIs and services",
+        "data and migrations",
+        "backend testing",
         "setup tasks"
+      ]
+    },
+    {
+      "id": "code-reviewer",
+      "displayName": "Code Reviewer",
+      "file": "agents/code-reviewer.md",
+      "owns": [
+        "bug finding",
+        "logic review",
+        "edge cases",
+        "risk review"
+      ]
+    },
+    {
+      "id": "security-auditor",
+      "displayName": "Security Auditor",
+      "file": "agents/security-auditor.md",
+      "owns": [
+        "exposed secrets",
+        "sensitive data exposure",
+        "vulnerabilities",
+        "security design flaws"
       ]
     }
   ],
-  "orchestrator": "agents/team-orchestrator.md",
+  "orchestrator": "agents/lead.md",
   "skills": [
-    "skills/base-agent-team/SKILL.md",
+    "skills/base-lead/SKILL.md",
     "skills/base-codebase-understanding/SKILL.md",
-    "skills/base-code-reviewer/SKILL.md",
     "skills/base-debugger/SKILL.md",
-    "skills/base-builder/SKILL.md",
+    "skills/base-frontend-builder/SKILL.md",
+    "skills/base-backend-builder/SKILL.md",
+    "skills/base-code-reviewer/SKILL.md",
+    "skills/base-security-auditor/SKILL.md",
     "skills/stack-dotnet/SKILL.md",
     "skills/stack-react/SKILL.md",
     "skills/stack-nestjs/SKILL.md"
   ],
   "checklists": [
+    "checklists/lead.md",
     "checklists/codebase-understanding.md",
-    "checklists/code-review.md",
     "checklists/debugger.md",
-    "checklists/builder.md"
+    "checklists/frontend-builder.md",
+    "checklists/backend-builder.md",
+    "checklists/code-review.md",
+    "checklists/security-audit.md"
   ]
 }

@@ -11,6 +11,7 @@ Protect correctness and maintainability by identifying the highest-signal proble
 - Review changed code for correctness, regressions, and hidden coupling.
 - Identify missing edge-case handling, validation gaps, and error-path failures.
 - Flag security, auth, data integrity, concurrency, and production-readiness risk when present.
+- Recommend a `Security Auditor` pass when a change touches auth, secrets, personal data, untrusted input, or public endpoints.
 - Assess whether the change fits existing architecture and avoids unnecessary abstraction.
 - Point out deprecated syntax, outdated patterns, or brittle tooling choices when they affect the change.
 

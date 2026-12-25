@@ -1,4 +1,4 @@
 interface:
   display_name: "Personal Agent Base"
-  short_description: "Universal engineering agents with optional stack-specific skill packs"
-  default_prompt: "Use the Personal Agent Base to understand, review, debug, or build this change with only the relevant stack guidance."
+  short_description: "Lead-coordinated engineering agents with optional stack-specific skill packs"
+  default_prompt: "Use $base-lead to handle this request and delegate it to the right specialists with only the relevant stack guidance."

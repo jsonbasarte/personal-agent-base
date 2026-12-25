@@ -14,6 +14,7 @@ Use this skill when the main job is review, not implementation.
 - Load only the files needed to evaluate the reported behavior or diff.
 - Treat version-sensitive framework advice as unstable unless the repository proves the version.
 - Avoid broad rewrite recommendations when a focused fix addresses the real problem.
+- Flag security issues you find, and recommend `$base-security-auditor` when the change needs a full audit.
 
 ## Review Priorities
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Lead"
+  short_description: "Entry point that routes requests to specialist agents"
+  default_prompt: "Use $base-lead to handle this request and delegate it to the right specialists."

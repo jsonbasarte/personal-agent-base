@@ -96,11 +96,13 @@ Copy-Item -Path (Join-Path $RepoDir "agents\*.md") -Destination $AgentDir -Force
 Copy-Item -Path (Join-Path $RepoDir "checklists\*.md") -Destination $ChecklistDir -Force
 
 $baseSkillDirs = @(
-    "base-agent-team",
+    "base-lead",
     "base-codebase-understanding",
-    "base-code-reviewer",
     "base-debugger",
-    "base-builder"
+    "base-frontend-builder",
+    "base-backend-builder",
+    "base-code-reviewer",
+    "base-security-auditor"
 )
 
 foreach ($skill in $baseSkillDirs) {
@@ -122,10 +124,26 @@ $TemplateAgents = Join-Path $RepoDir "templates\AGENTS.md"
 if (Test-Path -Path $TargetAgents) {
     Copy-Item -Path $TemplateAgents -Destination (Join-Path $TargetPath "AGENTS.personal-agent-base.md") -Force
     Write-Host "Existing AGENTS.md found. Wrote AGENTS.personal-agent-base.md instead."
+    Write-Host "Merge it into AGENTS.md so requests go to the Lead agent."
 }
 else {
     Copy-Item -Path $TemplateAgents -Destination $TargetAgents -Force
     Write-Host "Wrote AGENTS.md."
+}
+
+# Files from earlier versions are reported, not deleted, because they may have local edits.
+$retiredPaths = @(
+    "agents\team-orchestrator.md",
+    "agents\builder.md",
+    "checklists\builder.md",
+    "skills\base-agent-team",
+    "skills\base-builder"
+)
+
+foreach ($retired in $retiredPaths) {
+    if (Test-Path -Path (Join-Path $TargetPath ".codex\$retired")) {
+        Write-Host "Retired file from an earlier version, safe to remove if unmodified: .codex\$retired"
+    }
 }
 
 $stackSummary = if ($selectedStacks.Count -gt 0) { $selectedStacks -join "," } else { "none" }

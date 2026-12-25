@@ -166,6 +166,8 @@ The installer creates:
 
 If the target project already has `AGENTS.md`, the installer writes `AGENTS.personal-agent-base.md` instead. Merge its contents into your `AGENTS.md`, because the Lead is not the default entry point until you do.
 
+Running the installer again does not remove stack packs installed earlier. It lists any that you did not select this time, so you can delete the ones you no longer need.
+
 ### Upgrading An Existing Install
 
 These files were replaced:

@@ -146,6 +146,13 @@ foreach ($retired in $retiredPaths) {
     }
 }
 
+# Stack packs from earlier runs are reported, not deleted, because they may have local edits.
+foreach ($stack in @("dotnet", "react", "nestjs")) {
+    if (($selectedStacks -notcontains $stack) -and (Test-Path -Path (Join-Path $TargetPath ".codex\skills\stack-$stack"))) {
+        Write-Host "Stack pack from an earlier install was not selected and is still present: .codex\skills\stack-$stack"
+    }
+}
+
 $stackSummary = if ($selectedStacks.Count -gt 0) { $selectedStacks -join "," } else { "none" }
 Write-Host "Installed Personal Agent Base into $TargetPath"
 Write-Host "Installed stack packs: $stackSummary"

@@ -151,6 +151,13 @@ for retired in "${RETIRED_PATHS[@]}"; do
   fi
 done
 
+# Stack packs from earlier runs are reported, not deleted, because they may have local edits.
+for stack in dotnet react nestjs; do
+  if [[ -d "${TARGET_PATH}/.codex/skills/stack-${stack}" ]] && ! grep -qx "${stack}" <<< "${SELECTED_STACKS}"; then
+    echo "Stack pack from an earlier install was not selected and is still present: .codex/skills/stack-${stack}"
+  fi
+done
+
 STACK_SUMMARY="$(echo "${SELECTED_STACKS}" | tr '\n' ',' | sed 's/,$//')"
 if [[ -z "${STACK_SUMMARY}" ]]; then
   STACK_SUMMARY="none"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Base Tester"
+  short_description: "Verify changes with related, edge-case, and regression tests"
+  default_prompt: "Use $base-tester to verify this change against its expected output, running only the related tests."

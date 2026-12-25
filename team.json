@@ -1,7 +1,7 @@
 {
   "name": "personal-agent-base",
   "displayName": "Personal Agent Base",
-  "description": "Reusable personal agent team: a Lead that receives every request and delegates to specialists for understanding, debugging, frontend, backend, code review, and security audit work across different project stacks.",
+  "description": "Reusable personal agent team: a Lead that receives every request and delegates to specialists for understanding, debugging, frontend, backend, testing, code review, and security audit work across different project stacks.",
   "version": "0.1.0",
   "repository": "https://github.com/jsonbasarte/personal-agent-base.git",
   "roles": [
@@ -61,6 +61,17 @@
       ]
     },
     {
+      "id": "tester",
+      "displayName": "Tester",
+      "file": "agents/tester.md",
+      "owns": [
+        "expected output verification",
+        "related test runs",
+        "edge case testing",
+        "regression testing"
+      ]
+    },
+    {
       "id": "code-reviewer",
       "displayName": "Code Reviewer",
       "file": "agents/code-reviewer.md",
@@ -90,6 +101,7 @@
     "skills/base-debugger/SKILL.md",
     "skills/base-frontend-builder/SKILL.md",
     "skills/base-backend-builder/SKILL.md",
+    "skills/base-tester/SKILL.md",
     "skills/base-code-reviewer/SKILL.md",
     "skills/base-security-auditor/SKILL.md",
     "skills/stack-dotnet/SKILL.md",
@@ -102,7 +114,25 @@
     "checklists/debugger.md",
     "checklists/frontend-builder.md",
     "checklists/backend-builder.md",
+    "checklists/tester.md",
     "checklists/code-review.md",
     "checklists/security-audit.md"
-  ]
+  ],
+  "tools": {
+    "codex": {
+      "instructions": "templates/AGENTS.md"
+    },
+    "claude": {
+      "instructions": "adapters/claude/CLAUDE.md",
+      "agents": "adapters/claude/agents"
+    },
+    "gemini": {
+      "instructions": "adapters/gemini/GEMINI.md",
+      "agents": "adapters/gemini/agents"
+    },
+    "antigravity": {
+      "instructions": "templates/AGENTS.md",
+      "agents": "adapters/antigravity/agents"
+    }
+  }
 }

@@ -4,10 +4,11 @@ This project uses the Personal Agent Base.
 
 ## Start Here
 
-Handle every user request as the `Lead`. Read `.codex/agents/lead.md` first, then delegate the work to the specialists below.
+Handle every user request as the `Lead`. Read `.agents/prompts/lead.md` first, then delegate the work to the specialists below.
 
-- If the runtime supports subagents, delegate by starting them. This file is standing permission to do so.
-- If it does not, take on each specialist role in turn.
+- **Delegate by starting subagents.** The user has asked for this way of working, and this file is standing permission to start them. For any specialist work, your first step is to start the subagent with the specialist's name, such as `tester` or `backend-builder`. If no such agent is installed, give a general subagent the specialist prompt.
+- **Do not load a specialist's `base-*` skill in the main session.** Those skills are for the specialists, or for when the user names one.
+- If the runtime does not support subagents, take on each specialist role in turn.
 - If you were started as a specialist, follow your assigned role and brief instead of acting as the Lead.
 - If the user names a specific role or skill, use it directly.
 
@@ -15,28 +16,32 @@ Handle every user request as the `Lead`. Read `.codex/agents/lead.md` first, the
 
 | Role | Prompt | Use for |
 | --- | --- | --- |
-| `Codebase Understanding` | `.codex/agents/codebase-understanding.md` | explaining unfamiliar code and system flow |
-| `Debugger` | `.codex/agents/debugger.md` | tracing failures and isolating root causes |
-| `Frontend Builder` | `.codex/agents/frontend-builder.md` | UI, client state, and accessibility changes |
-| `Backend Builder` | `.codex/agents/backend-builder.md` | APIs, services, data, scripts, and setup changes |
-| `Code Reviewer` | `.codex/agents/code-reviewer.md` | bugs, logic errors, and edge-case risk |
-| `Security Auditor` | `.codex/agents/security-auditor.md` | exposed secrets, data leaks, vulnerabilities, and flaws |
+| `Codebase Understanding` | `.agents/prompts/codebase-understanding.md` | explaining unfamiliar code and system flow |
+| `Debugger` | `.agents/prompts/debugger.md` | tracing failures and isolating root causes |
+| `Frontend Builder` | `.agents/prompts/frontend-builder.md` | UI, client state, and accessibility changes |
+| `Backend Builder` | `.agents/prompts/backend-builder.md` | APIs, services, data, scripts, and setup changes |
+| `Tester` | `.agents/prompts/tester.md` | expected output, related tests, edge cases, and regressions |
+| `Code Reviewer` | `.agents/prompts/code-reviewer.md` | bugs, logic errors, and edge-case risk |
+| `Security Auditor` | `.agents/prompts/security-auditor.md` | exposed secrets, data leaks, vulnerabilities, and flaws |
 
-Each role has a matching checklist in `.codex/checklists/`.
+Each role has a matching checklist in `.agents/checklists/`.
 
 ## Skills
 
-Base skills are in `.codex/skills/`:
+Skills are in `.agents/skills/` for Codex and Gemini CLI, and in `.claude/skills/` for Claude Code. They are written here as `$name`. In Claude Code, type `/name` instead.
+
+Base skills:
 
 - `$base-lead`
 - `$base-codebase-understanding`
 - `$base-debugger`
 - `$base-frontend-builder`
 - `$base-backend-builder`
+- `$base-tester`
 - `$base-code-reviewer`
 - `$base-security-auditor`
 
-Optional stack skills depend on what was installed into `.codex/skills/`, for example:
+Optional stack skills depend on what was installed, for example:
 
 - `$stack-dotnet`
 - `$stack-react`

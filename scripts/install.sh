@@ -6,11 +6,16 @@ REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 TARGET_PATH=""
 STACKS_ARG=""
+TOOLS_ARG="all"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --stacks)
       STACKS_ARG="${2:-}"
+      shift 2
+      ;;
+    --tools)
+      TOOLS_ARG="${2:-}"
       shift 2
       ;;
     *)
@@ -31,6 +36,26 @@ if [[ ! -d "${TARGET_PATH}" ]]; then
   echo "Target path does not exist: ${TARGET_PATH}" >&2
   exit 1
 fi
+
+if [[ -z "${TOOLS_ARG}" || "${TOOLS_ARG}" == "all" ]]; then
+  TOOLS_ARG="codex,claude,gemini"
+fi
+
+INSTALL_CODEX=false
+INSTALL_CLAUDE=false
+INSTALL_GEMINI=false
+IFS=',' read -r -a REQUESTED_TOOLS <<< "${TOOLS_ARG// /}"
+for tool in "${REQUESTED_TOOLS[@]}"; do
+  case "$tool" in
+    codex) INSTALL_CODEX=true ;;
+    claude) INSTALL_CLAUDE=true ;;
+    gemini) INSTALL_GEMINI=true ;;
+    *)
+      echo "Unknown tool: ${tool}. Use codex, claude, gemini, or all." >&2
+      exit 1
+      ;;
+  esac
+done
 
 detect_stacks() {
   local target="$1"
@@ -93,70 +118,132 @@ else
   SELECTED_STACKS="$(prompt_for_stacks "${DETECTED_STACKS}")"
 fi
 
-mkdir -p "${TARGET_PATH}/.codex/agents"
-mkdir -p "${TARGET_PATH}/.codex/checklists"
-mkdir -p "${TARGET_PATH}/.codex/skills"
-
-cp "${REPO_DIR}/agents/"*.md "${TARGET_PATH}/.codex/agents/"
-cp "${REPO_DIR}/checklists/"*.md "${TARGET_PATH}/.codex/checklists/"
-
 BASE_SKILLS=(
   base-lead
   base-codebase-understanding
   base-debugger
   base-frontend-builder
   base-backend-builder
+  base-tester
   base-code-reviewer
   base-security-auditor
 )
 
-for skill in "${BASE_SKILLS[@]}"; do
-  cp -R "${REPO_DIR}/skills/${skill}" "${TARGET_PATH}/.codex/skills/"
-done
+# Prompts and checklists are shared by every tool.
+mkdir -p "${TARGET_PATH}/.agents/prompts" "${TARGET_PATH}/.agents/checklists"
+cp "${REPO_DIR}/agents/"*.md "${TARGET_PATH}/.agents/prompts/"
+cp "${REPO_DIR}/checklists/"*.md "${TARGET_PATH}/.agents/checklists/"
 
-while IFS= read -r stack; do
-  case "$stack" in
-    dotnet|react|nestjs)
-      cp -R "${REPO_DIR}/skills/stack-${stack}" "${TARGET_PATH}/.codex/skills/"
-      ;;
-    "")
-      ;;
-    *)
-      echo "Ignoring unknown stack pack: ${stack}" >&2
-      ;;
-  esac
-done <<< "${SELECTED_STACKS}"
+install_skills() {
+  local skill_dir="$1"
+  local skill stack
+  mkdir -p "${TARGET_PATH}/${skill_dir}"
 
-if [[ -f "${TARGET_PATH}/AGENTS.md" ]]; then
+  for skill in "${BASE_SKILLS[@]}"; do
+    cp -R "${REPO_DIR}/skills/${skill}" "${TARGET_PATH}/${skill_dir}/"
+  done
+
+  while IFS= read -r stack; do
+    case "$stack" in
+      dotnet|react|nestjs)
+        cp -R "${REPO_DIR}/skills/stack-${stack}" "${TARGET_PATH}/${skill_dir}/"
+        ;;
+      "")
+        ;;
+      *)
+        echo "Ignoring unknown stack pack: ${stack}" >&2
+        ;;
+    esac
+  done <<< "${SELECTED_STACKS}"
+
+  # Stack packs from earlier runs are reported, not deleted, because they may have local edits.
+  for stack in dotnet react nestjs; do
+    if [[ -d "${TARGET_PATH}/${skill_dir}/stack-${stack}" ]] && ! grep -qx "${stack}" <<< "${SELECTED_STACKS}"; then
+      echo "Stack pack from an earlier install was not selected and is still present: ${skill_dir}/stack-${stack}"
+    fi
+  done
+}
+
+# Installs subagent files without overwriting a project's own agent of the same name.
+install_agents() {
+  local tool="$1"
+  local agent_dir="$2"
+  local source name target
+  mkdir -p "${TARGET_PATH}/${agent_dir}"
+
+  for source in "${REPO_DIR}/adapters/${tool}/agents/"*.md; do
+    name="$(basename "$source")"
+    target="${TARGET_PATH}/${agent_dir}/${name}"
+    if [[ -e "$target" ]] && ! grep -qF ".agents/prompts/${name}" "$target"; then
+      echo "Kept your existing ${agent_dir}/${name}. The Personal Agent Base version was not installed."
+    else
+      cp "$source" "$target"
+    fi
+  done
+}
+
+# Installs a small instruction file that imports AGENTS.md.
+install_instructions() {
+  local tool="$1"
+  local file="$2"
+  local target="${TARGET_PATH}/${file}"
+
+  if [[ ! -e "$target" ]]; then
+    cp "${REPO_DIR}/adapters/${tool}/${file}" "$target"
+    echo "Wrote ${file}."
+  elif [[ ! "$target" -ef "${TARGET_PATH}/AGENTS.md" ]] && ! grep -Eq '@(\./)?AGENTS\.md' "$target"; then
+    echo "Existing ${file} found and left unchanged. Add this line to it: $(cat "${REPO_DIR}/adapters/${tool}/${file}")"
+  fi
+}
+
+if [[ ! -e "${TARGET_PATH}/AGENTS.md" ]]; then
+  cp "${REPO_DIR}/templates/AGENTS.md" "${TARGET_PATH}/AGENTS.md"
+  echo "Wrote AGENTS.md."
+elif ! cmp -s "${REPO_DIR}/templates/AGENTS.md" "${TARGET_PATH}/AGENTS.md"; then
   cp "${REPO_DIR}/templates/AGENTS.md" "${TARGET_PATH}/AGENTS.personal-agent-base.md"
   echo "Existing AGENTS.md found. Wrote AGENTS.personal-agent-base.md instead."
   echo "Merge it into AGENTS.md so requests go to the Lead agent."
-else
-  cp "${REPO_DIR}/templates/AGENTS.md" "${TARGET_PATH}/AGENTS.md"
-  echo "Wrote AGENTS.md."
 fi
 
-# Files from earlier versions are reported, not deleted, because they may have local edits.
-RETIRED_PATHS=(
-  agents/team-orchestrator.md
-  agents/builder.md
-  checklists/builder.md
-  skills/base-agent-team
-  skills/base-builder
-)
+# Codex, Gemini CLI, and Antigravity all read .agents/skills. Claude Code reads .claude/skills.
+if [[ "${INSTALL_CODEX}" == true || "${INSTALL_GEMINI}" == true ]]; then
+  install_skills ".agents/skills"
+fi
 
-for retired in "${RETIRED_PATHS[@]}"; do
-  if [[ -e "${TARGET_PATH}/.codex/${retired}" ]]; then
-    echo "Retired file from an earlier version, safe to remove if unmodified: .codex/${retired}"
+if [[ "${INSTALL_CLAUDE}" == true ]]; then
+  install_skills ".claude/skills"
+  install_agents claude ".claude/agents"
+  install_instructions claude CLAUDE.md
+fi
+
+# Antigravity is the current Google client for many accounts, so "gemini" covers both.
+if [[ "${INSTALL_GEMINI}" == true ]]; then
+  install_agents gemini ".gemini/agents"
+  install_agents antigravity ".agents/agents"
+  install_instructions gemini GEMINI.md
+fi
+
+# Earlier versions installed into .codex. Those files are reported, not deleted, because they may have local edits.
+RETIRED_FOUND=()
+for name in team-orchestrator builder lead codebase-understanding debugger frontend-builder backend-builder code-reviewer security-auditor; do
+  if [[ -e "${TARGET_PATH}/.codex/agents/${name}.md" ]]; then
+    RETIRED_FOUND+=(".codex/agents/${name}.md")
   fi
 done
-
-# Stack packs from earlier runs are reported, not deleted, because they may have local edits.
-for stack in dotnet react nestjs; do
-  if [[ -d "${TARGET_PATH}/.codex/skills/stack-${stack}" ]] && ! grep -qx "${stack}" <<< "${SELECTED_STACKS}"; then
-    echo "Stack pack from an earlier install was not selected and is still present: .codex/skills/stack-${stack}"
+for name in builder lead codebase-understanding debugger frontend-builder backend-builder code-review security-audit; do
+  if [[ -e "${TARGET_PATH}/.codex/checklists/${name}.md" ]]; then
+    RETIRED_FOUND+=(".codex/checklists/${name}.md")
   fi
 done
+for name in base-agent-team base-builder base-lead base-codebase-understanding base-debugger base-frontend-builder base-backend-builder base-code-reviewer base-security-auditor stack-dotnet stack-react stack-nestjs; do
+  if [[ -e "${TARGET_PATH}/.codex/skills/${name}" ]]; then
+    RETIRED_FOUND+=(".codex/skills/${name}")
+  fi
+done
+if [[ ${#RETIRED_FOUND[@]} -gt 0 ]]; then
+  echo "Files from an earlier version are no longer used. Remove them if you have not edited them:"
+  printf '  %s\n' "${RETIRED_FOUND[@]}"
+fi
 
 STACK_SUMMARY="$(echo "${SELECTED_STACKS}" | tr '\n' ',' | sed 's/,$//')"
 if [[ -z "${STACK_SUMMARY}" ]]; then
@@ -164,4 +251,5 @@ if [[ -z "${STACK_SUMMARY}" ]]; then
 fi
 
 echo "Installed Personal Agent Base into ${TARGET_PATH}"
+echo "Installed for tools: ${TOOLS_ARG}"
 echo "Installed stack packs: ${STACK_SUMMARY}"

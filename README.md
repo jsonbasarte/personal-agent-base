@@ -63,6 +63,8 @@ Which role are you acting as, and which specialists can you delegate to?
 
 The answer should name the `Lead` and the specialists. If it does not, check that `AGENTS.md` contains the Personal Agent Base instructions. In Claude Code, `/memory` shows which instruction files were loaded.
 
+To make agents pass your tests before they finish, also set up the [Verify Gate](#verify-gate).
+
 ### 5. Describe Your Task
 
 Write what you want in plain language. The Lead picks the specialists.
@@ -184,6 +186,27 @@ flowchart LR
 - **Trust:** these tools can ignore project files until you trust the folder. If the agents do not appear, check that first.
 - **Gemini CLI or Antigravity:** Google [moved individual accounts from Gemini CLI to Antigravity](https://developers.googleblog.com/en/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) in June 2026. The `gemini` install option covers both.
 
+## Verify Gate
+
+The verify gate stops an agent from finishing while your project check fails. It is off until you add `.agents/verify.sh`:
+
+```bash
+cp .agents/verify.sh.example .agents/verify.sh
+```
+
+Add your own test or lint commands to that file, then approve the hooks in your tool. In Codex, type `/hooks` to approve them.
+
+When an agent changes files and the check fails, the gate sends the output back to it, up to two times per prompt. After that the agent may finish, with a warning that the check is still failing.
+
+| Tool | Status |
+| --- | --- |
+| Claude Code | Tested in a real session |
+| Codex | Tested in a real session, except the `/hooks` approval |
+| Gemini CLI | Tested with sample input only |
+| Antigravity | Tested with sample input only |
+
+See [`docs/verify-gate.md`](docs/verify-gate.md) for setup and trust steps, how it works, and its limits.
+
 ## Contents
 
 | Agent | Prompt | Skill | Checklist |
@@ -202,11 +225,15 @@ Optional stack packs, templates, and tooling:
 - [`skills/stack-dotnet/SKILL.md`](skills/stack-dotnet/SKILL.md): optional `.NET/C#` pack.
 - [`skills/stack-react/SKILL.md`](skills/stack-react/SKILL.md): optional `React/Next.js/TypeScript` pack.
 - [`skills/stack-nestjs/SKILL.md`](skills/stack-nestjs/SKILL.md): optional `NestJS/Node/TypeScript` pack.
-- [`adapters/`](adapters): thin subagent and instruction files for Claude Code, Gemini CLI, and Antigravity.
+- [`adapters/`](adapters): thin subagent, instruction, and hook files for each tool.
+- [`hooks/verify-gate.sh`](hooks/verify-gate.sh): shared logic of the verify gate.
+- [`templates/verify.sh.example`](templates/verify.sh.example): starting point for a project check.
 - [`templates/AGENTS.md`](templates/AGENTS.md): project-level instruction file for installed repos.
 - [`scripts/install.sh`](scripts/install.sh): macOS/Linux installer with stack detection.
 - [`scripts/install.ps1`](scripts/install.ps1): PowerShell installer with stack detection.
 - [`team.json`](team.json): machine-readable list of roles, skills, and checklists.
+- [`tests/`](tests): tests for the verify gate and the installers.
+- [`docs/verify-gate.md`](docs/verify-gate.md): verify gate setup, behavior, and limits.
 - [`docs/skills.md`](docs/skills.md): how to combine core roles with stack packs.
 - [`docs/efficient-prompting.md`](docs/efficient-prompting.md): concise prompt templates.
 
@@ -280,9 +307,12 @@ The installer creates:
 <target-project>/.agents/prompts/     Lead and specialist prompts
 <target-project>/.agents/checklists/  one checklist per role
 <target-project>/.agents/skills/      Codex, Gemini CLI, Antigravity
+<target-project>/.agents/hooks/       verify gate scripts
 <target-project>/.agents/agents/      Antigravity
-<target-project>/.claude/             Claude Code agents and skills
-<target-project>/.gemini/agents/      Gemini CLI
+<target-project>/.agents/hooks.json   Antigravity hooks
+<target-project>/.codex/hooks.json    Codex hooks
+<target-project>/.claude/             Claude Code agents, skills, and hook settings
+<target-project>/.gemini/             Gemini CLI agents and hook settings
 <target-project>/CLAUDE.md            imports AGENTS.md
 <target-project>/GEMINI.md            imports AGENTS.md
 ```
@@ -291,6 +321,7 @@ The installer does not overwrite your own files:
 
 - **`AGENTS.md` exists:** it writes `AGENTS.personal-agent-base.md` instead. Merge its contents into your `AGENTS.md`, because the Lead is not the default entry point until you do.
 - **`CLAUDE.md` or `GEMINI.md` exists:** it leaves the file alone and prints the import line to add.
+- **A hook or settings file exists:** it leaves the file alone and prints what to merge.
 - **You have an agent with the same name:** it keeps yours and tells you.
 
 Running the installer again does not remove stack packs installed earlier. It lists any that you did not select this time, so you can delete the ones you no longer need.

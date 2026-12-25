@@ -12,3 +12,4 @@ When editing this repo:
 - Update the install scripts when adding, removing, or renaming reusable files or skill packs.
 - Preserve the rule that agents should load only relevant context for the task.
 - Keep `agents/` as the single source for prompts. Files in `adapters/` stay thin: tool-specific metadata plus a pointer to the shared prompt.
+- Keep verify gate logic in `hooks/verify-gate.sh`. Hook adapters only translate input and output. Run `tests/verify-gate.test.sh` and `tests/install.test.sh` after changing hooks or installers.

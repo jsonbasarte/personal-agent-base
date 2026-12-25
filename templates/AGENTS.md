@@ -59,4 +59,5 @@ Load only the role and stack guidance that match the current task. Do not load a
 - Apply SOLID where it improves clarity and maintainability.
 - Do not introduce new dependencies, major abstractions, or breaking changes without clear need.
 - Verify changes with the narrowest useful checks first, then broaden only when risk requires it.
+- If `.agents/verify.sh` exists, it must pass before work is finished. Fix the cause of a failure. Do not change that script, the hooks, or valid tests to make it pass.
 - Never commit secrets, tokens, connection strings, or environment-specific credentials.

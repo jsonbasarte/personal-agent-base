@@ -120,19 +120,28 @@
   ],
   "tools": {
     "codex": {
-      "instructions": "templates/AGENTS.md"
+      "instructions": "templates/AGENTS.md",
+      "hooks": "adapters/codex/hooks.json",
+      "hookAdapter": "adapters/codex/hooks/codex.sh"
     },
     "claude": {
       "instructions": "adapters/claude/CLAUDE.md",
-      "agents": "adapters/claude/agents"
+      "agents": "adapters/claude/agents",
+      "hooks": "adapters/claude/settings.json",
+      "hookAdapter": "adapters/claude/hooks/claude.sh"
     },
     "gemini": {
       "instructions": "adapters/gemini/GEMINI.md",
-      "agents": "adapters/gemini/agents"
+      "agents": "adapters/gemini/agents",
+      "hooks": "adapters/gemini/settings.json",
+      "hookAdapter": "adapters/gemini/hooks/gemini.sh"
     },
     "antigravity": {
       "instructions": "templates/AGENTS.md",
-      "agents": "adapters/antigravity/agents"
+      "agents": "adapters/antigravity/agents",
+      "hooks": "adapters/antigravity/hooks.json",
+      "hookAdapter": "adapters/antigravity/hooks/antigravity.sh"
     }
-  }
+  },
+  "verifyGate": "hooks/verify-gate.sh"
 }

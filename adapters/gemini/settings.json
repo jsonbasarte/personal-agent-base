@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "name": "verify-gate-prompt",
+            "type": "command",
+            "command": "bash \"$GEMINI_PROJECT_DIR/.agents/hooks/gemini.sh\" prompt",
+            "timeout": 60000,
+            "description": "Records the project state when a prompt starts"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "verify-gate-finish",
+            "type": "command",
+            "command": "bash \"$GEMINI_PROJECT_DIR/.agents/hooks/gemini.sh\" finish",
+            "timeout": 600000,
+            "description": "Runs .agents/verify.sh before the agent finishes"
+          }
+        ]
+      }
+    ]
+  }
+}

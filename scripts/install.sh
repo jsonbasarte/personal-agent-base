@@ -196,6 +196,33 @@ install_instructions() {
   fi
 }
 
+# Installs the verify gate for one tool without overwriting existing hooks or settings.
+install_hooks() {
+  local tool="$1"
+  local config="$2"
+  local config_source="${REPO_DIR}/adapters/${tool}/$(basename "$config")"
+  local source name target
+  mkdir -p "${TARGET_PATH}/.agents/hooks" "$(dirname "${TARGET_PATH}/${config}")"
+
+  for source in "${REPO_DIR}/hooks/verify-gate.sh" "${REPO_DIR}/adapters/${tool}/hooks/${tool}.sh"; do
+    name="$(basename "$source")"
+    target="${TARGET_PATH}/.agents/hooks/${name}"
+    if [[ ! -e "$target" ]]; then
+      cp "$source" "$target"
+    elif ! cmp -s "$source" "$target"; then
+      echo "Kept your existing .agents/hooks/${name}, which differs from this version. To update it, merge changes from: ${source}"
+    fi
+  done
+
+  if [[ ! -e "${TARGET_PATH}/${config}" ]]; then
+    cp "$config_source" "${TARGET_PATH}/${config}"
+    echo "Wrote ${config}."
+  elif ! grep -qF ".agents/hooks/${tool}.sh" "${TARGET_PATH}/${config}"; then
+    echo "Existing ${config} found and left unchanged. Merge this into it to turn on the verify gate:"
+    sed 's/^/  /' "$config_source"
+  fi
+}
+
 if [[ ! -e "${TARGET_PATH}/AGENTS.md" ]]; then
   cp "${REPO_DIR}/templates/AGENTS.md" "${TARGET_PATH}/AGENTS.md"
   echo "Wrote AGENTS.md."
@@ -210,10 +237,15 @@ if [[ "${INSTALL_CODEX}" == true || "${INSTALL_GEMINI}" == true ]]; then
   install_skills ".agents/skills"
 fi
 
+if [[ "${INSTALL_CODEX}" == true ]]; then
+  install_hooks codex .codex/hooks.json
+fi
+
 if [[ "${INSTALL_CLAUDE}" == true ]]; then
   install_skills ".claude/skills"
   install_agents claude ".claude/agents"
   install_instructions claude CLAUDE.md
+  install_hooks claude .claude/settings.json
 fi
 
 # Antigravity is the current Google client for many accounts, so "gemini" covers both.
@@ -221,6 +253,13 @@ if [[ "${INSTALL_GEMINI}" == true ]]; then
   install_agents gemini ".gemini/agents"
   install_agents antigravity ".agents/agents"
   install_instructions gemini GEMINI.md
+  install_hooks gemini .gemini/settings.json
+  install_hooks antigravity .agents/hooks.json
+fi
+
+cp "${REPO_DIR}/templates/verify.sh.example" "${TARGET_PATH}/.agents/verify.sh.example"
+if [[ ! -e "${TARGET_PATH}/.agents/verify.sh" ]]; then
+  echo "The verify gate is off until you copy .agents/verify.sh.example to .agents/verify.sh and add your checks."
 fi
 
 # Earlier versions installed into .codex. Those files are reported, not deleted, because they may have local edits.

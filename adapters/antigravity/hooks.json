@@ -1,0 +1,18 @@
+{
+  "verify-gate": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.agents/hooks/antigravity.sh\" prompt",
+        "timeout": 60
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bash \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.agents/hooks/antigravity.sh\" finish",
+        "timeout": 600
+      }
+    ]
+  }
+}

@@ -174,6 +174,37 @@ function Install-Instructions {
     }
 }
 
+# Installs the verify gate for one tool without overwriting existing hooks or settings.
+function Install-Hooks {
+    param([string]$Tool, [string]$Config)
+
+    $hookDir = Join-Path $TargetPath ".agents/hooks"
+    $configSource = Join-Path $RepoDir "adapters/$Tool/$(Split-Path -Leaf $Config)"
+    $configTarget = Join-Path $TargetPath $Config
+    New-Item -ItemType Directory -Force -Path $hookDir | Out-Null
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $configTarget) | Out-Null
+
+    foreach ($source in @((Join-Path $RepoDir "hooks/verify-gate.sh"), (Join-Path $RepoDir "adapters/$Tool/hooks/$Tool.sh"))) {
+        $name = Split-Path -Leaf $source
+        $target = Join-Path $hookDir $name
+        if (-not (Test-Path -Path $target)) {
+            Copy-Item -Path $source -Destination $target
+        }
+        elseif ((Get-FileHash -Path $source).Hash -ne (Get-FileHash -Path $target).Hash) {
+            Write-Host "Kept your existing .agents/hooks/$name, which differs from this version. To update it, merge changes from: $source"
+        }
+    }
+
+    if (-not (Test-Path -Path $configTarget)) {
+        Copy-Item -Path $configSource -Destination $configTarget
+        Write-Host "Wrote $Config."
+    }
+    elseif (-not (Select-String -Path $configTarget -SimpleMatch ".agents/hooks/$Tool.sh" -Quiet)) {
+        Write-Host "Existing $Config found and left unchanged. Merge this into it to turn on the verify gate:"
+        Get-Content -Path $configSource | ForEach-Object { Write-Host "  $_" }
+    }
+}
+
 # Prompts and checklists are shared by every tool.
 $promptDir = Join-Path $TargetPath ".agents/prompts"
 $checklistDir = Join-Path $TargetPath ".agents/checklists"
@@ -200,10 +231,15 @@ if (($selectedTools -contains "codex") -or ($selectedTools -contains "gemini")) 
     Install-Skills -SkillDir ".agents/skills"
 }
 
+if ($selectedTools -contains "codex") {
+    Install-Hooks -Tool "codex" -Config ".codex/hooks.json"
+}
+
 if ($selectedTools -contains "claude") {
     Install-Skills -SkillDir ".claude/skills"
     Install-Agents -Tool "claude" -AgentDir ".claude/agents"
     Install-Instructions -Tool "claude" -File "CLAUDE.md"
+    Install-Hooks -Tool "claude" -Config ".claude/settings.json"
 }
 
 # Antigravity is the current Google client for many accounts, so "gemini" covers both.
@@ -211,6 +247,13 @@ if ($selectedTools -contains "gemini") {
     Install-Agents -Tool "gemini" -AgentDir ".gemini/agents"
     Install-Agents -Tool "antigravity" -AgentDir ".agents/agents"
     Install-Instructions -Tool "gemini" -File "GEMINI.md"
+    Install-Hooks -Tool "gemini" -Config ".gemini/settings.json"
+    Install-Hooks -Tool "antigravity" -Config ".agents/hooks.json"
+}
+
+Copy-Item -Path (Join-Path $RepoDir "templates/verify.sh.example") -Destination (Join-Path $TargetPath ".agents/verify.sh.example") -Force
+if (-not (Test-Path -Path (Join-Path $TargetPath ".agents/verify.sh"))) {
+    Write-Host "The verify gate is off until you copy .agents/verify.sh.example to .agents/verify.sh and add your checks."
 }
 
 # Earlier versions installed into .codex. Those files are reported, not deleted, because they may have local edits.

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Project check for the verify gate. Copy this file to .agents/verify.sh and edit it.
+#
+# It runs from the project root when an agent finishes after changing files.
+# Exit code 0 lets the agent finish. Any other code sends the output back to the agent.
+# Keep it fast, and make sure it passes on a clean checkout. It is stopped after 9 minutes.
+set -euo pipefail
+
+# Replace the lines below with this project's own commands, for example:
+#   npm run lint && npm test
+#   dotnet test --nologo
+#   pytest -q
+
+echo "Edit .agents/verify.sh and add this project's checks."
+exit 1
